@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,16 @@ fun PlanetListScreen(
 ) {
     val planets by viewModel.uiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(viewModel) {
+        viewModel.event.collect { event ->
+            when(event) {
+                is PlanetListViewModel.UiEvent.NavigateToDetail -> {
+                    navController.navigate("planet-detail/${event.name}")
+                }
+            }
+        }
+    }
+
     LazyColumn(modifier) {
         stickyHeader {
             Text(
@@ -48,8 +59,7 @@ fun PlanetListScreen(
 
         items(planets, key = { it.name }) {
             PlanetItemView(it) {
-                Log.d("Planet item", it.name)
-                navController.navigate("planet-detail/${it.name}")
+                viewModel.onPlanetClick(it.name)
             }
         }
     }
