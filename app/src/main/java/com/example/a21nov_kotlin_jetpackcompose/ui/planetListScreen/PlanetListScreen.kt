@@ -26,10 +26,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.a21nov_kotlin_jetpackcompose.R
 
 @Composable
-fun PlanetListScreen(modifier: Modifier = Modifier, viewModel: PlanetListViewModel = viewModel()) {
+fun PlanetListScreen(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    viewModel: PlanetListViewModel = viewModel()
+) {
     val planets by viewModel.uiState.collectAsStateWithLifecycle()
 
     LazyColumn(modifier) {
@@ -43,6 +49,7 @@ fun PlanetListScreen(modifier: Modifier = Modifier, viewModel: PlanetListViewMod
         items(planets, key = { it.name }) {
             PlanetItemView(it) {
                 Log.d("Planet item", it.name)
+                navController.navigate("planet-detail/${it.name}")
             }
         }
     }
@@ -82,6 +89,6 @@ fun PlanetItemView(planet: PlanetModel, handleItemClick: () -> Unit) {
 @Composable
 private fun PlanetItemPreview() {
     MaterialTheme() {
-        PlanetListScreen()
+        PlanetListScreen(rememberNavController())
     }
 }

@@ -37,6 +37,7 @@ fun LoginScreen(
     LaunchedEffect(uiState.isLoginSuccess) {
         if(uiState.isLoginSuccess) {
             navController.navigate("planet-list")
+            uiState.isLoginSuccess = false
         }
     }
 
