@@ -36,7 +36,11 @@ fun LoginScreen(
 
     LaunchedEffect(uiState.isLoginSuccess) {
         if(uiState.isLoginSuccess) {
-            navController.navigate("planet-list")
+            navController.navigate("home") {
+                // use this so that user cannot back to login screen
+                // if want to go to login screen, should logout
+                popUpTo("auth") { inclusive = true }
+            }
             uiState.isLoginSuccess = false
         }
     }

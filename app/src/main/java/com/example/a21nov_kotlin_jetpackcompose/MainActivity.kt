@@ -11,8 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -26,8 +30,11 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.navigation.navigation
+import com.example.a21nov_kotlin_jetpackcompose.navigation.MainApp
 import com.example.a21nov_kotlin_jetpackcompose.ui.planetDetail.PlanetDetailScreen
 import com.example.a21nov_kotlin_jetpackcompose.ui.planetListScreen.PlanetListScreen
 import com.example.a21nov_kotlin_jetpackcompose.ui.screens.login.LoginScreen
@@ -41,51 +48,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             val navController = rememberNavController()
 
-            val currentBackStackEntry by navController.currentBackStackEntryAsState()
-            val canNavigateBack = currentBackStackEntry != null && navController.previousBackStackEntry != null
-
-            val currentRoute = currentBackStackEntry?.destination?.route
-            val appBarTitle = when(currentRoute) {
-                "login" -> "Login"
-                "planet-list" -> "Planet List"
-                else -> "Demo App"
-            }
-
             _21Nov_Kotlin_JetpackComposeTheme {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .statusBarsPadding()
-                                .background(
-                                    Purple40
-                                ),
-                        ) {
-                            if (canNavigateBack) {
-                                Text(
-                                    text = "Back",
-                                    color = Color.White,
-                                    modifier = Modifier
-                                        .align(Alignment.CenterStart)
-                                        .padding(start = 16.dp)
-                                        .clickable {
-                                            navController.popBackStack()
-                                        },
-                                )
-                            }
-
-                            Text(
-                                text = appBarTitle,
-                                color = Color.White,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier
-                                    .align(Alignment.Center)
-                                    .padding(vertical = 12.dp),
-                            )
-                        }
+                        MyAppBar(navController)
                     }
                 ) { innerPadding ->
                     MainApp(navController, modifier = Modifier.padding(innerPadding))
@@ -95,21 +62,63 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainApp(navController: NavHostController, modifier: Modifier) {
-    NavHost(
-        navController = navController,
-        startDestination = "planet-list",
-        modifier = modifier,
-    ) {
-        composable(route = "login") { LoginScreen(navController) }
-        composable(route = "planet-list") { PlanetListScreen(navController) }
-        composable(
-            route = "planet-detail/{name}",
-            arguments = listOf(navArgument("name") { NavType.StringType }),
-        ) { backStackEntry ->
-            val name = backStackEntry.arguments?.getString("name") ?: "Unknown"
-            PlanetDetailScreen(name)
-        }
+fun MyAppBar(navController: NavHostController) {
+    val currentBackStackEntry by navController.currentBackStackEntryAsState()
+    val canNavigateBack = currentBackStackEntry != null && navController.previousBackStackEntry != null
+
+    val currentRoute = currentBackStackEntry?.destination?.route
+    val parentRoute = currentBackStackEntry?.destination?.parent?.route
+
+    val appBarTitle = when(currentRoute) {
+        "planet-list" -> "Planet List"
+        else -> "Demo App"
     }
+
+    if(parentRoute == "auth") return
+
+    CenterAlignedTopAppBar(
+        modifier = Modifier.statusBarsPadding(),
+
+        title = {
+            Text(
+                text = appBarTitle,
+                color = Color.White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(vertical = 12.dp),
+            )
+        },
+
+        navigationIcon = {
+            if (canNavigateBack) {
+                Text(
+                    text = "Back",
+                    color = Color.White,
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .clickable {
+                            navController.popBackStack()
+                        },
+                )
+            }
+        },
+
+        actions = {
+            if(currentRoute == "planet-list") {
+                TextButton(onClick = {
+                    navController.navigate("auth") {
+                        popUpTo("home") { inclusive = true }
+                    }
+                }) {
+                    Text("Logout", fontSize = 18.sp, color = Color.White)
+                }
+            }
+        },
+
+        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            containerColor = Purple40,
+        ),
+    )
 }
